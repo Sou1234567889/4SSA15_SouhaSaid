@@ -1,7 +1,10 @@
 package tn.esprit.backend.controller;
 
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import tn.esprit.backend.dto.ProjetDetailleRequest;
 import tn.esprit.backend.entity.ProjetDetaille;
 import tn.esprit.backend.service.IProjetDetailleService;
 
@@ -10,18 +13,34 @@ import java.util.List;
 @RestController
 @RequestMapping("/projet-detaille")
 @AllArgsConstructor
-@CrossOrigin("*")
+@CrossOrigin(origins = "${app.cors.allowed-origin:http://localhost:4200}")
 public class ProjetDetailleController {
 
     IProjetDetailleService projetDetailleService;
 
     @PostMapping("/add")
-    public ProjetDetaille addProjetDetaille(@RequestBody ProjetDetaille projetDetaille) {
+    public ProjetDetaille addProjetDetaille(@RequestBody ProjetDetailleRequest request) {
+        ProjetDetaille projetDetaille = new ProjetDetaille();
+        projetDetaille.setDescription(request.description());
+        projetDetaille.setTechnologie(request.technologie());
+        projetDetaille.setCoutProvisoire(request.coutProvisoire());
+        projetDetaille.setDateDebut(request.dateDebut());
         return projetDetailleService.addProjetDetaille(projetDetaille);
     }
 
     @PutMapping("/update")
-    public ProjetDetaille updateProjetDetaille(@RequestBody ProjetDetaille projetDetaille) {
+    public ProjetDetaille updateProjetDetaille(@RequestBody ProjetDetailleRequest request) {
+        if (request.id() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Identifiant obligatoire");
+        }
+        ProjetDetaille projetDetaille = projetDetailleService.getProjetDetailleById(request.id());
+        if (projetDetaille == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        projetDetaille.setDescription(request.description());
+        projetDetaille.setTechnologie(request.technologie());
+        projetDetaille.setCoutProvisoire(request.coutProvisoire());
+        projetDetaille.setDateDebut(request.dateDebut());
         return projetDetailleService.updateProjetDetaille(projetDetaille);
     }
 
